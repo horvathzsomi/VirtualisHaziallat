@@ -1,37 +1,14 @@
-[README.md](https://github.com/user-attachments/files/35572145/README.md)
-# Virtuális háziállat
+# VirtualisHaziallat
 
-Egy egyszerű konzolos játék Javában. Választasz egy állatot (kutya, macska vagy sárkány), elnevezed, és 20 napig kell gondoskodni róla. Ha túléli a 20 napot, nyertél. Ha az egészsége 0-ra csökken, vége a játéknak.
+Virtuális háziállat játék Javában, konzolos.
 
-## Mit lehet csinálni
+Lehet választani kutyát, macskát vagy sárkányt, és 20 napig kell életben tartani. Etetni, játszani vele, altatni, fürdetni kell, ha beteg lesz akkor gyógyszer kell neki. Pénzt munkával lehet szerezni és a boltban lehet venni dolgokat.
 
-- etetni (táp vagy jutalomfalat)
-- játszani vele (bújócska)
-- altatni (ez lépteti a napot)
-- fürdetni
-- gyógyítani, ha beteg
-- trükköt csináltatni vele (mindegyik állatnak más)
-- dolgozni, hogy legyen pénz
-- vásárolni a boltban
-
-Az állat mozog a képernyőn, és van egy tála, amiből megeszi az ételt.
-
-## Futtatás
-
-Java 11 vagy újabb kell hozzá.
+Futtatás (Java 17 és Maven kell hozzá):
 
 ```
-javac *.java
-java Main
+mvn package
+java -jar target/virtualis-haziallat.jar
 ```
 
-## Fájlok
-
-- `Main.java` – innen indul a program
-- `Jatek.java` – a menü és a játék menete
-- `Haziallat.java` – az állatok közös része (absztrakt osztály)
-- `Kutya.java`, `Macska.java`, `Sarkany.java` – a három állat
-- `Gazdi.java` – a pénz és a leltár
-- `Kinezet.java` – színek és vonalak a kiíráshoz
-
-Készítette: Horváth Zsombor (DASSMQ)
+Horváth Zsombor (DASSMQ)

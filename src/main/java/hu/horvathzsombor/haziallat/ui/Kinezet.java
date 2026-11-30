@@ -1,4 +1,6 @@
-public class Kinezet {
+package hu.horvathzsombor.haziallat.ui;
+
+public final class Kinezet {
 
     public static final boolean SZINES = true;
 
@@ -11,6 +13,9 @@ public class Kinezet {
 
     public static final String VONAL = CIAN + "═".repeat(44) + ALAP;
     public static final String VEKONY_VONAL = CIAN + "─".repeat(44) + ALAP;
+
+    private Kinezet() {
+    }
 
     public static String visszaFel(int sorok) {
         return "\u001B[" + sorok + "F\u001B[J";

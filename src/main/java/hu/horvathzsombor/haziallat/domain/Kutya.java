@@ -1,3 +1,5 @@
+package hu.horvathzsombor.haziallat.domain;
+
 public class Kutya extends Haziallat {
 
     public Kutya(String nev) {
@@ -5,8 +7,8 @@ public class Kutya extends Haziallat {
     }
 
     @Override
-    public String getFaj() {
-        return "Kutya";
+    public AllatTipus getTipus() {
+        return AllatTipus.KUTYA;
     }
 
     @Override
@@ -26,8 +28,8 @@ public class Kutya extends Haziallat {
 
     @Override
     public String trukk() {
-        energia = korlat(energia - 10);
-        kedv = korlat(kedv + 15);
-        return nev + " pacsit ad, aztán megpördül! " + hang();
+        valtoztatEnergia(-10);
+        valtoztatKedv(15);
+        return getNev() + " pacsit ad, aztán megpördül! " + hang();
     }
 }

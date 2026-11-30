@@ -1,3 +1,5 @@
+package hu.horvathzsombor.haziallat.domain;
+
 public class Sarkany extends Haziallat {
 
     public Sarkany(String nev) {
@@ -5,8 +7,8 @@ public class Sarkany extends Haziallat {
     }
 
     @Override
-    public String getFaj() {
-        return "Sárkány";
+    public AllatTipus getTipus() {
+        return AllatTipus.SARKANY;
     }
 
     @Override
@@ -33,14 +35,17 @@ public class Sarkany extends Haziallat {
 
     @Override
     public String trukk() {
-        energia = korlat(energia - 20);
-        kedv = korlat(kedv + 25);
-        return nev + " hatalmas tűzcsóvát fúj az égre! " + hang();
+        if (getEnergia() < 20) {
+            return getNev() + " csak egy kis füstöt köhög ki. Túl fáradt.";
+        }
+        valtoztatEnergia(-20);
+        valtoztatKedv(25);
+        return getNev() + " hatalmas tűzcsóvát fúj az égre! " + hang();
     }
 
     @Override
     public void elteltIdo() {
         super.elteltIdo();
-        energia = korlat(energia - 3);
+        valtoztatEnergia(-3);
     }
 }
