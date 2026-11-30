@@ -2,16 +2,20 @@ package hu.horvathzsombor.haziallat.service;
 
 import hu.horvathzsombor.haziallat.domain.AllatFactory;
 import hu.horvathzsombor.haziallat.domain.AllatTipus;
+import hu.horvathzsombor.haziallat.domain.Eredmeny;
 import hu.horvathzsombor.haziallat.domain.Gazdi;
 import hu.horvathzsombor.haziallat.domain.Haziallat;
 import hu.horvathzsombor.haziallat.domain.NincsElegPenzException;
+import hu.horvathzsombor.haziallat.domain.Toplista;
 import hu.horvathzsombor.haziallat.persistence.JatekTarolo;
 import hu.horvathzsombor.haziallat.persistence.MentettJatek;
+import hu.horvathzsombor.haziallat.persistence.ToplistaTarolo;
 import hu.horvathzsombor.haziallat.ui.AllatNezet;
 import hu.horvathzsombor.haziallat.ui.Kinezet;
 import hu.horvathzsombor.haziallat.ui.Konzol;
 
 import java.io.IOException;
+import java.util.List;
 import java.util.Random;
 
 public class Jatek {
@@ -22,23 +26,28 @@ public class Jatek {
     private static final int AR_FALAT = 8;
     private static final int AR_GYOGYSZER = 25;
     private static final int MUNKA_FIZETES = 15;
+    private static final int TOPLISTA_MERET = 5;
 
     private final Konzol konzol;
     private final AllatNezet nezet;
     private final JatekTarolo tarolo;
+    private final ToplistaTarolo toplistaTarolo;
     private final Random rnd = new Random();
 
     private Haziallat allat;
     private Gazdi gazdi;
+    private Toplista toplista;
 
-    public Jatek(Konzol konzol, AllatNezet nezet, JatekTarolo tarolo) {
+    public Jatek(Konzol konzol, AllatNezet nezet, JatekTarolo tarolo, ToplistaTarolo toplistaTarolo) {
         this.konzol = konzol;
         this.nezet = nezet;
         this.tarolo = tarolo;
+        this.toplistaTarolo = toplistaTarolo;
     }
 
     public void indit() {
         fejlec();
+        toplistaBetoltese();
         if (!kezdes()) {
             return;
         }
@@ -50,15 +59,20 @@ public class Jatek {
         while (true) {
             konzol.kiir("  1  Új játék");
             konzol.kiir("  2  Mentett játék folytatása");
+            konzol.kiir("  3  Toplista");
             konzol.kiir("  0  Kilépés");
-            int v = konzol.szamotKer(0, 2);
+            int v = konzol.szamotKer(0, 3);
             if (v == 0) {
                 return false;
             } else if (v == 1) {
                 ujAllat();
                 return true;
-            } else if (betoltes()) {
-                return true;
+            } else if (v == 2) {
+                if (betoltes()) {
+                    return true;
+                }
+            } else {
+                toplistaKiir();
             }
         }
     }
@@ -279,9 +293,7 @@ public class Jatek {
     }
 
     private void vege() {
-        if (!allat.el() || allat.getNap() >= CEL_NAP) {
-            mentesTorlese();
-        }
+        boolean befejezodott = !allat.el() || allat.getNap() >= CEL_NAP;
         konzol.kiir(Kinezet.VONAL);
         if (!allat.el()) {
             konzol.hiba(allat.getNev() + " nagyon beteg lett, egy állatmenhely vette gondozásba.");
@@ -293,6 +305,45 @@ public class Jatek {
             konzol.uzenet("Viszlát! " + allat.getNev() + " várni fog rád.");
         }
         konzol.kiir(Kinezet.VONAL);
+
+        if (befejezodott) {
+            mentesTorlese();
+            toplista.hozzaad(new Eredmeny(allat.getNev(), allat.getTipus(), allat.getNap(), allat.el()));
+            toplistaMentese();
+            toplistaKiir();
+        }
+    }
+
+    private void toplistaBetoltese() {
+        try {
+            toplista = toplistaTarolo.betolt();
+        } catch (IOException e) {
+            konzol.hiba(e.getMessage() + " Üres toplistával indulunk.");
+            toplista = new Toplista();
+        }
+    }
+
+    private void toplistaMentese() {
+        try {
+            toplistaTarolo.ment(toplista);
+        } catch (IOException e) {
+            konzol.hiba("A toplistát nem sikerült menteni: " + e.getMessage());
+        }
+    }
+
+    private void toplistaKiir() {
+        konzol.kiir(Kinezet.VEKONY_VONAL);
+        konzol.kiir(Kinezet.VASTAG + "  TOPLISTA" + Kinezet.ALAP);
+        List<Eredmeny> legjobbak = toplista.legjobbak(TOPLISTA_MERET);
+        if (legjobbak.isEmpty()) {
+            konzol.kiir("  Még nincs befejezett játék.");
+        }
+        for (int i = 0; i < legjobbak.size(); i++) {
+            Eredmeny e = legjobbak.get(i);
+            konzol.kiir(String.format("  %d. %-12s %-8s %2d nap  %s", i + 1, e.getNev(),
+                    e.getTipus().getNev(), e.getNapok(), e.isGyozelem() ? "győzelem" : "vereség"));
+        }
+        konzol.kiir(Kinezet.VEKONY_VONAL);
     }
 
     private void mentesTorlese() {
