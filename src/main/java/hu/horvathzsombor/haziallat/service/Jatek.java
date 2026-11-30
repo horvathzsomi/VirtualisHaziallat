@@ -5,10 +5,13 @@ import hu.horvathzsombor.haziallat.domain.AllatTipus;
 import hu.horvathzsombor.haziallat.domain.Gazdi;
 import hu.horvathzsombor.haziallat.domain.Haziallat;
 import hu.horvathzsombor.haziallat.domain.NincsElegPenzException;
+import hu.horvathzsombor.haziallat.persistence.JatekTarolo;
+import hu.horvathzsombor.haziallat.persistence.MentettJatek;
 import hu.horvathzsombor.haziallat.ui.AllatNezet;
 import hu.horvathzsombor.haziallat.ui.Kinezet;
 import hu.horvathzsombor.haziallat.ui.Konzol;
 
+import java.io.IOException;
 import java.util.Random;
 
 public class Jatek {
@@ -22,21 +25,42 @@ public class Jatek {
 
     private final Konzol konzol;
     private final AllatNezet nezet;
+    private final JatekTarolo tarolo;
     private final Random rnd = new Random();
 
     private Haziallat allat;
     private Gazdi gazdi;
 
-    public Jatek(Konzol konzol, AllatNezet nezet) {
+    public Jatek(Konzol konzol, AllatNezet nezet, JatekTarolo tarolo) {
         this.konzol = konzol;
         this.nezet = nezet;
+        this.tarolo = tarolo;
     }
 
     public void indit() {
         fejlec();
-        ujAllat();
+        if (!kezdes()) {
+            return;
+        }
         jatekCiklus();
         vege();
+    }
+
+    private boolean kezdes() {
+        while (true) {
+            konzol.kiir("  1  Új játék");
+            konzol.kiir("  2  Mentett játék folytatása");
+            konzol.kiir("  0  Kilépés");
+            int v = konzol.szamotKer(0, 2);
+            if (v == 0) {
+                return false;
+            } else if (v == 1) {
+                ujAllat();
+                return true;
+            } else if (betoltes()) {
+                return true;
+            }
+        }
     }
 
     private void fejlec() {
@@ -52,7 +76,7 @@ public class Jatek {
             nezet.allapotKiir(allat);
             menuKiir();
 
-            int valasztas = konzol.szamotKer(0, 8);
+            int valasztas = konzol.szamotKer(0, 9);
             boolean telikAzIdo = true;
 
             switch (valasztas) {
@@ -64,7 +88,8 @@ public class Jatek {
                 case 6: konzol.uzenet(allat.trukk()); break;
                 case 7: munka(); break;
                 case 8: bolt(); telikAzIdo = false; break;
-                default: fut = false; telikAzIdo = false; break;
+                case 9: mentes(); telikAzIdo = false; break;
+                default: kilepes(); fut = false; telikAzIdo = false; break;
             }
 
             if (telikAzIdo) {
@@ -103,7 +128,8 @@ public class Jatek {
         konzol.kiir("  Pénz: " + Kinezet.SARGA + gazdi.getPenz() + " Ft" + Kinezet.ALAP);
         konzol.kiir("  1  Etetés     4  Fürdetés    7  Munka");
         konzol.kiir("  2  Játék      5  Gyógyítás   8  Bolt");
-        konzol.kiir("  3  Alvás      6  Trükk       0  Kilépés");
+        konzol.kiir("  3  Alvás      6  Trükk       9  Mentés");
+        konzol.kiir("  0  Kilépés");
         konzol.kiir(Kinezet.VEKONY_VONAL);
     }
 
@@ -207,6 +233,39 @@ public class Jatek {
         }
     }
 
+    private void mentes() {
+        try {
+            tarolo.ment(allat, gazdi);
+            konzol.uzenet("A játék elmentve.");
+        } catch (IOException e) {
+            konzol.hiba("Nem sikerült menteni: " + e.getMessage());
+        }
+    }
+
+    private boolean betoltes() {
+        if (!tarolo.vanMentes()) {
+            konzol.hiba("Még nincs mentett játék.");
+            return false;
+        }
+        try {
+            MentettJatek mentett = tarolo.betolt();
+            allat = mentett.getAllat();
+            gazdi = mentett.getGazdi();
+            konzol.uzenet("Visszatértél! " + allat.getNev() + " már várt. " + allat.hang());
+            return true;
+        } catch (IOException e) {
+            konzol.hiba(e.getMessage());
+            return false;
+        }
+    }
+
+    private void kilepes() {
+        konzol.kiir("Elmented a játékot kilépés előtt?  1  Igen   2  Nem");
+        if (konzol.szamotKer(1, 2) == 1) {
+            mentes();
+        }
+    }
+
     private void veletlenEsemeny() {
         int dobas = rnd.nextInt(100);
 
@@ -220,6 +279,9 @@ public class Jatek {
     }
 
     private void vege() {
+        if (!allat.el() || allat.getNap() >= CEL_NAP) {
+            mentesTorlese();
+        }
         konzol.kiir(Kinezet.VONAL);
         if (!allat.el()) {
             konzol.hiba(allat.getNev() + " nagyon beteg lett, egy állatmenhely vette gondozásba.");
@@ -231,5 +293,13 @@ public class Jatek {
             konzol.uzenet("Viszlát! " + allat.getNev() + " várni fog rád.");
         }
         konzol.kiir(Kinezet.VONAL);
+    }
+
+    private void mentesTorlese() {
+        try {
+            tarolo.torol();
+        } catch (IOException e) {
+            konzol.hiba("A régi mentést nem sikerült törölni: " + e.getMessage());
+        }
     }
 }
