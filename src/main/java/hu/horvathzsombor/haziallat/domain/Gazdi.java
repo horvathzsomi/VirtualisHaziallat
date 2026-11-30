@@ -1,4 +1,8 @@
+package hu.horvathzsombor.haziallat.domain;
+
+import java.util.Collections;
 import java.util.HashMap;
+import java.util.Map;
 
 public class Gazdi {
 
@@ -7,9 +11,12 @@ public class Gazdi {
     public static final String GYOGYSZER = "Gyógyszer";
 
     private int penz;
-    private HashMap<String, Integer> targyak = new HashMap<>();
+    private final Map<String, Integer> targyak = new HashMap<>();
 
     public Gazdi(int penz) {
+        if (penz < 0) {
+            throw new IllegalArgumentException("A pénz nem lehet negatív.");
+        }
         this.penz = penz;
     }
 
@@ -18,6 +25,9 @@ public class Gazdi {
     }
 
     public void penztKap(int osszeg) {
+        if (osszeg < 0) {
+            throw new IllegalArgumentException("Negatív összeget nem lehet kapni.");
+        }
         penz += osszeg;
     }
 
@@ -30,6 +40,9 @@ public class Gazdi {
     }
 
     public void hozzaad(String targy, int db) {
+        if (db <= 0) {
+            throw new IllegalArgumentException("A darabszámnak pozitívnak kell lennie.");
+        }
         targyak.put(targy, mennyi(targy) + db);
     }
 
@@ -45,9 +58,7 @@ public class Gazdi {
         return true;
     }
 
-    public void leltarKiir() {
-        System.out.println("  Leltár: " + TAP + ": " + mennyi(TAP) + " db, "
-                + FALAT + ": " + mennyi(FALAT) + " db, "
-                + GYOGYSZER + ": " + mennyi(GYOGYSZER) + " db");
+    public Map<String, Integer> getTargyak() {
+        return Collections.unmodifiableMap(targyak);
     }
 }

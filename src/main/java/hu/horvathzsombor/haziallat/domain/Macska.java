@@ -1,3 +1,5 @@
+package hu.horvathzsombor.haziallat.domain;
+
 public class Macska extends Haziallat {
 
     public Macska(String nev) {
@@ -5,8 +7,8 @@ public class Macska extends Haziallat {
     }
 
     @Override
-    public String getFaj() {
-        return "Macska";
+    public AllatTipus getTipus() {
+        return AllatTipus.MACSKA;
     }
 
     @Override
@@ -26,15 +28,15 @@ public class Macska extends Haziallat {
 
     @Override
     public String trukk() {
-        kedv = korlat(kedv + 10);
-        energia = korlat(energia + 10);
-        return nev + " az öledbe ül és dorombol. Prrrr...";
+        valtoztatKedv(10);
+        valtoztatEnergia(10);
+        return getNev() + " az öledbe ül és dorombol. Prrrr...";
     }
 
     @Override
     public String furdet() {
-        tisztasag = 100;
-        kedv = korlat(kedv - 20);
-        return nev + " fújt egyet és megsértődött, de legalább tiszta. Fff!";
+        super.furdet();
+        valtoztatKedv(-15);
+        return getNev() + " fújt egyet és megsértődött, de legalább tiszta. Fff!";
     }
 }
