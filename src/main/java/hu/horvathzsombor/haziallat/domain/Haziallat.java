@@ -126,6 +126,30 @@ public abstract class Haziallat {
         return egeszseg > 0;
     }
 
+    public void visszaallit(int ehseg, int kedv, int energia, int tisztasag, int egeszseg, int nap, boolean beteg) {
+        ellenoriz(ehseg);
+        ellenoriz(kedv);
+        ellenoriz(energia);
+        ellenoriz(tisztasag);
+        ellenoriz(egeszseg);
+        if (nap < 0) {
+            throw new IllegalArgumentException("A nap nem lehet negatív: " + nap);
+        }
+        this.ehseg = ehseg;
+        this.kedv = kedv;
+        this.energia = energia;
+        this.tisztasag = tisztasag;
+        this.egeszseg = egeszseg;
+        this.nap = nap;
+        this.beteg = beteg;
+    }
+
+    private static void ellenoriz(int ertek) {
+        if (ertek < 0 || ertek > MAX) {
+            throw new IllegalArgumentException("Érvénytelen érték: " + ertek);
+        }
+    }
+
     public void eszikATalbol() {
         if (etelATalban > 0) {
             etelATalban--;
