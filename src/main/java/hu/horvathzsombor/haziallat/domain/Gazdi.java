@@ -31,12 +31,14 @@ public class Gazdi {
         penz += osszeg;
     }
 
-    public boolean fizet(int osszeg) {
+    public void fizet(int osszeg) throws NincsElegPenzException {
+        if (osszeg < 0) {
+            throw new IllegalArgumentException("Negatív összeget nem lehet fizetni.");
+        }
         if (penz < osszeg) {
-            return false;
+            throw new NincsElegPenzException(osszeg, penz);
         }
         penz -= osszeg;
-        return true;
     }
 
     public void hozzaad(String targy, int db) {
