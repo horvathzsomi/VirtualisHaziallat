@@ -1,0 +1,181 @@
+@startuml osztalydiagram
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam nodesep 40
+skinparam ranksep 50
+title Virtuális háziállat – osztálydiagram
+
+package "hu.horvathzsombor.haziallat" {
+  class Main {
+    + {static} main(args : String[]) : void
+  }
+}
+
+package "service" {
+  class Jatek {
+    - {static} CEL_NAP : int = 20
+    - allat : Haziallat
+    - gazdi : Gazdi
+    - toplista : Toplista
+    + Jatek(konzol, nezet, tarolo, toplistaTarolo)
+    + indit() : void
+    - ujAllat() : void
+    - jatekCiklus() : void
+    - vasarlas(targy : String, ar : int) : void
+    - mentes() : void
+    - betoltes() : boolean
+    - vege() : void
+  }
+}
+
+package "domain" {
+  abstract class Haziallat {
+    + {static} MAX : int = 100
+    - nev : String
+    - ehseg : int
+    - kedv : int
+    - energia : int
+    - tisztasag : int
+    - egeszseg : int
+    - nap : int
+    - beteg : boolean
+    - etelATalban : int
+    # Haziallat(nev : String)
+    + {abstract} getTipus() : AllatTipus
+    + {abstract} hang() : String
+    + {abstract} rajz(kocka : int) : String
+    + {abstract} trukk() : String
+    + etet(laktatas : int, kedvBonusz : int) : void
+    + jatszik() : boolean
+    + alszik() : void
+    + furdet() : String
+    + elteltIdo() : void
+    + hangulat() : Hangulat
+    + el() : boolean
+    + visszaallit(...) : void
+    # tal() : String
+    # valtoztatKedv(mennyivel : int) : void
+    # valtoztatEnergia(mennyivel : int) : void
+  }
+
+  class Kutya {
+    + trukk() : String
+  }
+  class Macska {
+    + trukk() : String
+    + furdet() : String
+  }
+  class Sarkany {
+    + trukk() : String
+    + elteltIdo() : void
+  }
+
+  enum AllatTipus {
+    KUTYA
+    MACSKA
+    SARKANY
+    - nev : String
+    - leiras : String
+  }
+
+  class AllatFactory <<Factory>> {
+    + {static} letrehoz(tipus : AllatTipus, nev : String) : Haziallat
+  }
+
+  class Gazdi {
+    - penz : int
+    - targyak : Map<String, Integer>
+    + fizet(osszeg : int) : void
+    + penztKap(osszeg : int) : void
+    + hozzaad(targy : String, db : int) : void
+    + elhasznal(targy : String) : boolean
+    + getTargyak() : Map<String, Integer>
+  }
+
+  class NincsElegPenzException {
+    - hiany : int
+    + getHiany() : int
+  }
+
+  interface "Comparable<Eredmeny>" as Comparable
+
+  class Eredmeny {
+    - nev : String
+    - napok : int
+    - gyozelem : boolean
+    + compareTo(masik : Eredmeny) : int
+  }
+
+  class Toplista {
+    - eredmenyek : List<Eredmeny>
+    + hozzaad(e : Eredmeny) : void
+    + legjobbak(db : int) : List<Eredmeny>
+  }
+}
+
+package "persistence" {
+  class JatekTarolo {
+    - fajl : Path
+    + ment(allat : Haziallat, gazdi : Gazdi) : void
+    + betolt() : MentettJatek
+    + vanMentes() : boolean
+    + torol() : void
+  }
+  class MentettJatek {
+    - allat : Haziallat
+    - gazdi : Gazdi
+  }
+  class ToplistaTarolo {
+    - fajl : Path
+    + betolt() : Toplista
+    + ment(toplista : Toplista) : void
+  }
+}
+
+package "ui" {
+  class Konzol {
+    + kiir(szoveg : String) : void
+    + uzenet(szoveg : String) : void
+    + hiba(szoveg : String) : void
+    + szamotKer(min : int, max : int) : int
+  }
+  class AllatNezet {
+    + allapotKiir(allat : Haziallat) : void
+    - animacio(allat : Haziallat) : void
+  }
+  class Kinezet {
+    + {static} SZINES : boolean
+  }
+}
+
+Haziallat <|-- Kutya
+Haziallat <|-- Macska
+Haziallat <|-- Sarkany
+Haziallat --> "1" AllatTipus : típus
+Comparable <|.. Eredmeny
+Exception <|-- NincsElegPenzException
+
+AllatFactory ..> Kutya : <<create>>
+AllatFactory ..> Macska : <<create>>
+AllatFactory ..> Sarkany : <<create>>
+Gazdi ..> NincsElegPenzException : <<throws>>
+
+Toplista "1" o-- "0..*" Eredmeny : eredmenyek
+Eredmeny --> "1" AllatTipus : tipus
+
+Main ..> Jatek : <<create>>
+Jatek "1" --> "0..1" Haziallat : allat
+Jatek "1" --> "0..1" Gazdi : gazdi
+Jatek "1" --> "1" Toplista : toplista
+Jatek --> "1" Konzol
+Jatek --> "1" AllatNezet
+Jatek --> "1" JatekTarolo
+Jatek --> "1" ToplistaTarolo
+Jatek ..> AllatFactory : <<use>>
+JatekTarolo ..> AllatFactory : <<use>>
+JatekTarolo ..> MentettJatek : <<create>>
+MentettJatek "1" --> "1" Haziallat
+MentettJatek "1" --> "1" Gazdi
+ToplistaTarolo ..> Toplista : <<create>>
+@enduml
