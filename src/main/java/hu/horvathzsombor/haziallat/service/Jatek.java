@@ -1,11 +1,10 @@
 package hu.horvathzsombor.haziallat.service;
 
+import hu.horvathzsombor.haziallat.domain.AllatFactory;
 import hu.horvathzsombor.haziallat.domain.AllatTipus;
 import hu.horvathzsombor.haziallat.domain.Gazdi;
 import hu.horvathzsombor.haziallat.domain.Haziallat;
-import hu.horvathzsombor.haziallat.domain.Kutya;
-import hu.horvathzsombor.haziallat.domain.Macska;
-import hu.horvathzsombor.haziallat.domain.Sarkany;
+import hu.horvathzsombor.haziallat.domain.NincsElegPenzException;
 import hu.horvathzsombor.haziallat.ui.AllatNezet;
 import hu.horvathzsombor.haziallat.ui.Kinezet;
 import hu.horvathzsombor.haziallat.ui.Konzol;
@@ -87,7 +86,7 @@ public class Jatek {
         while (allat == null) {
             String nev = konzol.szovegetKer("Mi legyen a neve? ");
             try {
-                allat = letrehoz(tipus, nev);
+                allat = AllatFactory.letrehoz(tipus, nev);
             } catch (IllegalArgumentException e) {
                 konzol.hiba(e.getMessage());
             }
@@ -97,17 +96,6 @@ public class Jatek {
         gazdi.hozzaad(Gazdi.TAP, 3);
         gazdi.hozzaad(Gazdi.FALAT, 1);
         konzol.uzenet(allat.getNev() + " megérkezett! Cél: gondozd " + CEL_NAP + " napig! (Egy alvás = egy nap.)");
-    }
-
-    private Haziallat letrehoz(AllatTipus tipus, String nev) {
-        switch (tipus) {
-            case KUTYA:
-                return new Kutya(nev);
-            case MACSKA:
-                return new Macska(nev);
-            default:
-                return new Sarkany(nev);
-        }
     }
 
     private void menuKiir() {
@@ -210,11 +198,12 @@ public class Jatek {
     }
 
     private void vasarlas(String targy, int ar) {
-        if (gazdi.fizet(ar)) {
+        try {
+            gazdi.fizet(ar);
             gazdi.hozzaad(targy, 1);
             konzol.uzenet("Megvetted: " + targy);
-        } else {
-            konzol.hiba("Nincs elég pénzed. Menj dolgozni!");
+        } catch (NincsElegPenzException e) {
+            konzol.hiba(e.getMessage() + " Menj dolgozni!");
         }
     }
 
